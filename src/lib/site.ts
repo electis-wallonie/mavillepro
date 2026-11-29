@@ -8,3 +8,8 @@ export const PREVIEW = import.meta.env.PREVIEW === '1' || process.env.PREVIEW ==
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 /** Construit une URL interne en tenant compte du sous-dossier de l'aperçu. */
 export const u = (path: string) => base + (path.startsWith('/') ? path : '/' + path);
+
+/** Profils officiels de la marque (liens du pied de page + sameAs). Ajouter chaque nouveau réseau ici. */
+export const RESEAUX: { nom: string; url: string }[] = [
+  { nom: 'LinkedIn', url: 'https://www.linkedin.com/company/mavillepro/' },
+];

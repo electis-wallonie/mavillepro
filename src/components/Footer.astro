@@ -2,7 +2,7 @@
 import Logo from './Logo.astro';
 import { LISTE_METIERS } from '../data/metiers';
 import { REGIONS } from '../data/communes';
-import { BRAND, SLOGAN, u } from '../lib/site';
+import { BRAND, SLOGAN, RESEAUX, u } from '../lib/site';
 import { PAYS, type P } from '../lib/pays';
 type Props = { pays?: P };
 const { pays } = Astro.props;
@@ -26,6 +26,7 @@ const regions = pays ? REGIONS.filter((r) => r.pays === PAYS[pays].code) : [];
       <li><a href={u('/be/')}>MaVillePro Belgique</a></li>
       <li><a href={u('/mentions-legales/')}>Mentions légales</a></li>
       <li><a href={u('/confidentialite/')}>Confidentialité</a></li>
+      {RESEAUX.map((r) => <li><a href={r.url} target="_blank" rel="noopener">{BRAND} sur {r.nom}</a></li>)}
     </ul></div>
     <p class="legal">© {an} {BRAND} · Plateforme de mise en relation avec des artisans indépendants. Les travaux sont réalisés et facturés par l'artisan.</p>
   </div>

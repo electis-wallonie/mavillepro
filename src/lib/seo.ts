@@ -19,3 +19,13 @@ export const serviceLd = (o: { nom: string; description: string; zone: string[];
   provider: { '@type': 'Organization', name: 'MaVillePro' },
   url: o.url,
 });
+
+export const orgLd = (site: URL, logo: string, sameAs: string[]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'MaVillePro',
+  url: site.href,
+  logo,
+  email: 'contact@mavillepro.com',
+  sameAs,
+});

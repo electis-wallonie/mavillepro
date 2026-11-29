@@ -10,8 +10,8 @@ import Check from '../../components/Check.astro';
 import { METIERS, LISTE_METIERS } from '../../data/metiers';
 import Zones from '../../components/Zones.astro';
 import { photo } from '../../lib/images';
-import { faqLd } from '../../lib/seo';
-import { BRAND, CTA, SLOGAN, u } from '../../lib/site';
+import { faqLd, orgLd } from '../../lib/seo';
+import { BRAND, CTA, SLOGAN, RESEAUX, u } from '../../lib/site';
 import { PAYS, LISTE_P, vocab, type P } from '../../lib/pays';
 
 export function getStaticPaths() {
@@ -52,7 +52,7 @@ const avantages = [
 <Base pays={pays} alternates={{ fr: "/fr/", be: "/be/" }}
   title={pays === 'be' ? 'Métallier, menuisier, vitrier en Wallonie : devis sous 24 h' : 'Métallier, menuisier, vitrier à Orléans : devis sous 24 h'}
   description={pays === 'be' ? 'Portail, porte de garage, pergola, châssis, volets : un artisan vous rappelle sous 24 h. Charleroi, Mons, La Louvière, Waterloo, Namur.' : 'Portail, porte de garage, pergola, fenêtres, volets : un artisan vous rappelle sous 24 h. Orléans et 50 km autour.'}
-  jsonld={[faqLd(faq)]}
+  jsonld={[faqLd(faq), orgLd(new URL('/', Astro.site!), new URL(u('/logo.png'), Astro.site!).href, RESEAUX.map((r) => r.url))]}
 >
   <Hero h1={pays === 'be' ? 'Trouvez votre artisan en Wallonie : métallerie, menuiserie, vitrerie' : 'Trouvez votre artisan dans la région orléanaise : métallerie, menuiserie, vitrerie'} intro={PY.heroIntro}>
     <DevisForm tuiles={tuiles} metiers={LISTE_METIERS} lieu={PY.lieu} />
