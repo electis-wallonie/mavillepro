@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import type { Realisation } from '../data/realisations';
+import { u } from '../lib/site';
+type Props = { items: Realisation[]; titre?: string; h?: 'h2' | 'h3'; lien?: string };
+const { items, titre = 'Nos dernières réalisations', lien } = Astro.props;
+---
+{items.length > 0 && (
+  <section class="sec rea">
+    <div class="wrap">
+      <div class="rea-head">
+        <h2>{titre}</h2>
+        <p>Des chantiers réels, réalisés par des artisans de notre réseau.</p>
+      </div>
+      {items.map((r) => (
+        <article class="rea-item">
+          <div class="rea-txt">
+            <h3>{r.titre}</h3>
+            <p class="rea-lieu">{r.lieu}</p>
+            <p>{r.texte}</p>
+          </div>
+          <div class="rea-photos">
+            {r.photos.map((p) => (
+              <figure>
+                <Image src={p.src} alt={p.alt} widths={[360, 720]} sizes="(max-width: 760px) 90vw, 360px" loading="lazy" />
+                <figcaption>{p.legende}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </article>
+      ))}
+      {lien && <p class="rea-plus"><a href={u(lien)}>Voir toutes nos réalisations</a></p>}
+    </div>
+  </section>
+)}
+<style>
+  .rea { background: var(--li); }
+  .rea-head h2 { color: var(--b); margin: 0 0 6px; }
+  .rea-head p { color: var(--mu); margin: 0; }
+  .rea-item { display: grid; gap: 20px; }
+  .rea-txt h3 { margin: 0 0 4px; color: var(--navy); font-size: 1.2rem; }
+  .rea-lieu { color: var(--o); font-weight: 700; margin: 0 0 8px; }
+  .rea-txt p { margin: 0; }
+  .rea-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .rea-photos figure { margin: 0; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 20px rgba(0, 23, 92, .08); }
+  .rea-photos img { display: block; width: 100%; height: 300px; object-fit: cover; }
+  .rea-photos figcaption { padding: 10px 14px; font-weight: 700; color: var(--navy); font-size: .95rem; }
+  .rea-plus a { font-weight: 700; color: var(--b); }
+  @media (max-width: 760px) { .rea-photos { grid-template-columns: 1fr; } .rea-photos img { height: 260px; } }
+</style>

@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import Realisations from '../../components/Realisations.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { REALISATIONS } from '../../data/realisations';
+import { crumbLd } from '../../lib/seo';
+import { u } from '../../lib/site';
+const items = REALISATIONS.filter((r) => r.pays === 'fr');
+const crumb: [string, string][] = [['Accueil', '/fr/'], ['Nos réalisations', '/fr/realisations/']];
+---
+<Base pays="fr" title="Nos réalisations : menuiserie et métallerie | MaVillePro" description="Photos de chantiers réels réalisés par les artisans du réseau MaVillePro : remplacement de fenêtres, rampe d’accès, passerelle et escalier en acier." jsonld={[crumbLd(Astro.site!, crumb, u)]}>
+  <section class="sec"><div class="wrap"><div class="prose">
+    <h1 style="color:#0034B8;font-size:clamp(30px,4vw,42px)">Nos réalisations</h1>
+    <p>Voici des chantiers réalisés par des artisans de notre réseau : de vraies photos, prises sur place, avant et après les travaux. Votre projet ressemble à l’un d’eux ? Décrivez-le en une minute, un artisan vous rappelle sous 24 h.</p>
+  </div></div></section>
+  <Realisations items={items} titre="Chantiers récents" />
+  <CtaBand titre="Un projet similaire ?" texte="Décrivez-le en une minute : un artisan vous rappelle sous 24 h." />
+  <div id="devis"></div>
+</Base>

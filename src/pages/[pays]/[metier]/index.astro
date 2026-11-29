@@ -6,6 +6,8 @@ import Ouvrages from '../../../components/Ouvrages.astro';
 import Etapes from '../../../components/Etapes.astro';
 import Faq from '../../../components/Faq.astro';
 import CtaBand from '../../../components/CtaBand.astro';
+import Realisations from '../../../components/Realisations.astro';
+import { realisationsDe } from '../../../data/realisations';
 import { METIERS, type Metier } from '../../../data/metiers';
 import Zones from '../../../components/Zones.astro';
 import { ZONES } from '../../../data/communes';
@@ -36,6 +38,7 @@ const site = Astro.site!;
     <DevisForm tuiles={m.tuiles.map((slug) => ({ metier: m, slug }))} metiers={[m]} artisan={m.artisan} lieu={PY.lieu} />
   </Hero>
   <Ouvrages metier={m} pays={pays} />
+  <Realisations items={realisationsDe(m.slug, pays)} titre={`Nos dernières réalisations en ${m.nom.toLowerCase()}`} lien={`/${pays}/realisations/`} />
   <Etapes titre={`Comment se déroule votre projet de ${m.nom.toLowerCase()} ?`} artisan={m.artisan} />
   <Zones pays={pays} metier={m} titre={`Trouvez votre ${m.artisan} près de chez vous`} />
   <Faq titre={`Questions fréquentes sur la ${m.nom.toLowerCase()}`} items={faq} />

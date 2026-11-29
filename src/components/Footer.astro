@@ -21,6 +21,7 @@ const regions = pays ? REGIONS.filter((r) => r.pays === PAYS[pays].code) : [];
     <div><strong>{BRAND}</strong><ul>
       {pays && <li><a href={u(`${pre}/fonctionnement/`)}>Comment ça marche</a></li>}
       {pays && <li><a href={u(`${pre}/devis/`)}>Demander un devis</a></li>}
+      {pays === 'fr' && <li><a href={u('/fr/realisations/')}>Nos réalisations</a></li>}
       <li><a href={u('/fr/')}>MaVillePro France</a></li>
       <li><a href={u('/be/')}>MaVillePro Belgique</a></li>
       <li><a href={u('/mentions-legales/')}>Mentions légales</a></li>
