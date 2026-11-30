@@ -21,9 +21,13 @@ jobs:
           curl -s https://mavillepro.com/sitemap.xml | grep -o '<loc>[^<]*' | sed 's/<loc>//' > urls.txt
           wc -l urls.txt
           python3 - <<'PY'
-          import json, urllib.request
+          import json, urllib.request, urllib.error
           urls = [u.strip() for u in open('urls.txt') if u.strip()]
           body = json.dumps({"host": "mavillepro.com", "key": "53d8e2eaa897fa345a9541af5720be72", "keyLocation": "https://mavillepro.com/53d8e2eaa897fa345a9541af5720be72.txt", "urlList": urls}).encode()
-          req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, headers={"Content-Type": "application/json; charset=utf-8"})
-          with urllib.request.urlopen(req) as r: print("IndexNow:", r.status, len(urls), "URL")
+          for ep in ("https://www.bing.com/indexnow", "https://api.indexnow.org/indexnow"):
+              req = urllib.request.Request(ep, data=body, headers={"Content-Type": "application/json; charset=utf-8"})
+              try:
+                  with urllib.request.urlopen(req) as r: print(ep, "->", r.status, len(urls), "URL")
+              except urllib.error.HTTPError as e:
+                  print(ep, "->", e.code, e.read()[:500])
           PY
