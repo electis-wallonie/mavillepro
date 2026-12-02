@@ -29,3 +29,12 @@ export const orgLd = (site: URL, logo: string, sameAs: string[]) => ({
   email: 'contact@mavillepro.com',
   sameAs,
 });
+
+/** Nom du site pour Google (affiché au-dessus des résultats) et reconnaissance de la marque. */
+export const siteLd = (site: URL) => ({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'MaVillePro',
+  alternateName: ['Ma Ville Pro', 'mavillepro.com'],
+  url: site.href,
+});
