@@ -8,7 +8,7 @@ import Faq from '../../../components/Faq.astro';
 import Check from '../../../components/Check.astro';
 import Icon from '../../../components/Icon.astro';
 import { METIERS, LISTE_METIERS, type Metier } from '../../../data/metiers';
-import { PUBLIEES, REGIONS, estPubliee, type Commune } from '../../../data/communes';
+import { PUBLIEES, REGIONS, estPubliee, estIndexable, poleBE, type Commune } from '../../../data/communes';
 import { pageCommune, a, de, FOCUS } from '../../../lib/textes';
 import { faqLd, crumbLd, serviceLd } from '../../../lib/seo';
 import { BRAND, CTA, u } from '../../../lib/site';
@@ -30,11 +30,16 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // ----- Page département / province -----
 const rc = r ? PUBLIEES.filter((x) => x.regionSlug === r.slug).sort((x, y) => x.nom.localeCompare(y.nom, 'fr')) : [];
+// Belgique : villes principales en tête de la page province, les autres localités ensuite
+const rPoles = r?.pays === 'BE' ? rc.filter(estIndexable) : [];
+const rAutres = r?.pays === 'BE' ? rc.filter((x) => !estIndexable(x)) : rc;
 const rTitre = r ? [`${cap(m.artisan)} dans ${r.art} : devis gratuit sous 24 h`, `${cap(m.artisan)} dans ${r.art} : devis gratuit`].find((t) => t.length <= 62) ?? `${cap(m.artisan)} dans ${r.art}` : '';
 const rDesc = r ? [`${cap(m.artisan)} dans ${r.art} : ${rc.length} communes desservies. ${r.pays === 'BE' ? FOCUS[m.slug].be : FOCUS[m.slug].fr}. Rappel sous 24 h, devis gratuit.`, `${cap(m.artisan)} dans ${r.art} : ${rc.length} communes desservies. Rappel sous 24 h, devis gratuit et sans engagement.`].find((d) => d.length <= 158)! : '';
 
 // ----- Page commune -----
 const p = c ? pageCommune(c, m) : null;
+const indexable = c ? estIndexable(c) : true;
+const pole = c && !indexable ? poleBE(c) : null;
 const rg = c ? REGIONS.find((x) => x.slug === c.regionSlug) : r;
 const crumb: [string, string][] = c
   ? [['Accueil', `${pre}/`], [m.nom, `${pre}/${m.slug}/`], [rg!.nom, `${pre}/${m.slug}/${rg!.slug}/`], [`${m.nom} ${a(c.nom)}`, `${pre}/${m.slug}/${c.slug}/`]]
@@ -46,7 +51,7 @@ const url = new URL(u(c ? `${pre}/${m.slug}/${c.slug}/` : `${pre}/${m.slug}/${r!
 const autres = LISTE_METIERS.filter((x) => x.slug !== m.slug);
 ---
 {c && p ? (
-  <Base pays={pays} title={p.title} description={p.description} actif={m.slug}
+  <Base pays={pays} title={p.title} description={p.description} actif={m.slug} noindexFollow={!indexable}
     jsonld={[crumbLd(site, crumb, u), serviceLd({ nom: `${m.nom} ${a(c.nom)}`, description: p.description, zone: [c.nom, ...c.voisines.slice(0, 5).map((v) => v.nom)], url }), faqLd(faq)]}>
     <Hero h1={p.h1} intro={p.intro} crumb={crumb}>
       <DevisForm tuiles={tuiles} metiers={[m]} commune={c.nom} cp={c.cp} artisan={m.artisan} lieu={c.pays} />
@@ -56,6 +61,7 @@ const autres = LISTE_METIERS.filter((x) => x.slug !== m.slug);
       <div class="wrap split" style="align-items:flex-start">
         <div style="display:flex;flex-direction:column;gap:16px">
           <h2>Votre {m.artisan} {a(c.nom)} ({c.cp})</h2>
+          {pole && <p class="card" style="margin:0"><strong>{c.nom} est desservie par nos artisans du secteur {de(pole.nom)}.</strong> Retrouvez les prestations, les sections couvertes et les questions fréquentes sur la page <a class="link" href={u(`${pre}/${m.slug}/${pole.slug}/`)}>{m.nom} {a(pole.nom)}</a>.</p>}
           <p class="mu">{p.situation}</p>
           {p.main && <p class="mu">{p.main}</p>}
           {p.voisinage && <p class="mu">{p.voisinage}</p>}
@@ -68,7 +74,7 @@ const autres = LISTE_METIERS.filter((x) => x.slug !== m.slug);
           <dl style="margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:15px">
             {p.faits.map(([k, v]) => <><dt class="mu">{k}</dt><dd style="margin:0;font-weight:700">{v}</dd></>)}
           </dl>
-          {c.quartiers && <><h3 style="font-size:18px;margin-top:8px">Quartiers</h3><div class="zone"><ul>{c.quartiers.map((q) => <li>{q}</li>)}</ul></div></>}
+          {c.quartiers && <><h3 style="font-size:18px;margin-top:8px">{c.pays === 'BE' ? 'Sections desservies' : 'Quartiers'}</h3><div class="zone"><ul>{c.quartiers.map((q) => <li>{q}</li>)}</ul></div></>}
         </div>
       </div>
     </section>
@@ -81,6 +87,10 @@ const autres = LISTE_METIERS.filter((x) => x.slug !== m.slug);
         <div class="chips">
           {c.voisines.map((v) => estPubliee(v.slug) ? <a href={u(`${pre}/${m.slug}/${v.slug}/`)}>{m.nom} {a(v.nom)} · {String(v.km).replace('.', ',')} km</a> : <span>{v.nom} · {String(v.km).replace('.', ',')} km</span>)}
         </div>
+        {c.pays === 'BE' && indexable && <>
+          <h3 style="text-align:center;font-size:18px;margin:24px 0 12px">Nos autres villes en Wallonie</h3>
+          <div class="chips">{PUBLIEES.filter((x) => x.pays === 'BE' && estIndexable(x) && x.slug !== c.slug).map((x) => <a href={u(`${pre}/${m.slug}/${x.slug}/`)}>{m.nom} {a(x.nom)}</a>)}</div>
+        </>}
         <p style="text-align:center"><a class="link" href={u(`${pre}/${m.slug}/${rg!.slug}/`)}>Voir toutes les communes {rg!.pays === 'BE' ? 'de la zone' : 'du département'} : {m.nom.toLowerCase()} dans {rg!.art} →</a></p>
       </div>
     </section>
@@ -102,8 +112,13 @@ const autres = LISTE_METIERS.filter((x) => x.slug !== m.slug);
     <section class="sec" id="communes">
       <div class="wrap">
         <div class="head"><h2>Trouvez votre {m.artisan} dans {r!.art}</h2><span class="bar"></span><p>{rc.length} communes desservies. Choisissez la vôtre.</p></div>
+        {rPoles.length > 0 && <>
+          <h3 style="font-size:20px;color:#0034B8;margin:0 0 12px">Villes principales</h3>
+          <div class="chips" style="margin-bottom:28px">{rPoles.map((x) => <a href={u(`${pre}/${m.slug}/${x.slug}/`)}>{m.nom} {a(x.nom)}</a>)}</div>
+          <h3 style="font-size:20px;color:#0034B8;margin:0 0 12px">Autres localités desservies</h3>
+        </>}
         <ul style="list-style:none;margin:0;padding:0;columns:4 200px;column-gap:24px">
-          {rc.map((x) => <li style="padding:4px 0;break-inside:avoid"><a href={u(`${pre}/${m.slug}/${x.slug}/`)} style="text-decoration:none;font-weight:600">{m.nom} {a(x.nom)}</a> <span class="mu" style="font-size:13px">({x.cp})</span></li>)}
+          {rAutres.map((x) => <li style="padding:4px 0;break-inside:avoid"><a href={u(`${pre}/${m.slug}/${x.slug}/`)} style="text-decoration:none;font-weight:600">{m.nom} {a(x.nom)}</a> <span class="mu" style="font-size:13px">({x.cp})</span></li>)}
         </ul>
       </div>
     </section>

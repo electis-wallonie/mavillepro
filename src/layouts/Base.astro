@@ -5,8 +5,8 @@ import Footer from '../components/Footer.astro';
 import { BRAND, CTA, PREVIEW, u } from '../lib/site';
 import { PAYS, type P } from '../lib/pays';
 // alternates : chemin de la même page dans chaque pays (balises hreflang)
-type Props = { title: string; description: string; actif?: string; jsonld?: object[]; noindex?: boolean; pays?: P; alternates?: Partial<Record<P, string>> };
-const { title, description, actif, jsonld = [], noindex = false, pays, alternates } = Astro.props;
+type Props = { title: string; description: string; actif?: string; jsonld?: object[]; noindex?: boolean; noindexFollow?: boolean; pays?: P; alternates?: Partial<Record<P, string>> };
+const { title, description, actif, jsonld = [], noindex = false, noindexFollow = false, pays, alternates } = Astro.props;
 const abs = (p: string) => new URL(u(p), Astro.site).href;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const org = { '@context': 'https://schema.org', '@type': 'Organization', name: BRAND, url: new URL(u('/'), Astro.site).href };
@@ -21,7 +21,7 @@ const org = { '@context': 'https://schema.org', '@type': 'Organization', name: B
   <link rel="canonical" href={canonical} />
   {alternates && Object.entries(alternates).map(([p, h]) => <link rel="alternate" hreflang={PAYS[p as P].locale} href={abs(h!)} />)}
   {alternates?.fr && <link rel="alternate" hreflang="x-default" href={abs(alternates.fr)} />}
-  {(PREVIEW || noindex) && <meta name="robots" content="noindex, nofollow" />}
+  {(PREVIEW || noindex) ? <meta name="robots" content="noindex, nofollow" /> : noindexFollow && <meta name="robots" content="noindex, follow" />}
   <meta name="theme-color" content="#0034B8" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content={pays === 'be' ? 'fr_BE' : 'fr_FR'} />

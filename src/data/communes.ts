@@ -2,6 +2,7 @@
 // (France : geo.api.gouv.fr ; Belgique : localités et codes postaux bpost géocodés).
 import fr from './zone-fr.json';
 import be from './zone-be.json';
+import { POLES_BE as VILLES_BE, SLUGS_POLES_BE } from './poles-be';
 
 export type Pays = 'FR' | 'BE';
 export type Voisine = { nom: string; slug: string; km: number; dir: string };
@@ -176,9 +177,27 @@ orleans.main = {
   },
 };
 
+// Belgique : villes principales (texte écrit à la main, sections, FAQ propre)
+for (const p of VILLES_BE) {
+  const c = TOUTES.find((x) => x.slug === p.slug);
+  if (!c) throw new Error(`Ville principale belge introuvable : ${p.slug}`);
+  c.quartiers = p.sections;
+  c.main = Object.fromEntries((['metallerie', 'menuiserie', 'vitrerie'] as const).map((m) => [m, {
+    local: `${p.ville} ${p.metier[m]}`,
+    faq: [[`Intervenez-vous dans toutes les sections de ${c.nom} ?`, `Oui. Nos artisans interviennent dans toute l'entité de ${c.nom} : ${p.sections.join(', ')}.`]] as [string, string][],
+  }]));
+}
+
 export const PUBLIEES = TOUTES.filter((c) => c.vague <= VAGUE_MAX);
 const publiees = new Set(PUBLIEES.map((c) => c.slug));
 export const estPubliee = (slug: string) => publiees.has(slug);
+
+/** Page commune à proposer à Google : toutes les communes françaises, et seulement les villes principales en Belgique. */
+export const estIndexable = (c: Commune) => c.pays === 'FR' || SLUGS_POLES_BE.has(c.slug);
+const polesBE = () => TOUTES.filter((x) => SLUGS_POLES_BE.has(x.slug));
+/** Ville principale belge la plus proche d'une localité (pour les pages non indexées). */
+export const poleBE = (c: Commune) =>
+  polesBE().map((x) => ({ x, d: km([c.lat, c.lon], [x.lat, x.lon]) })).sort((a, b) => a.d - b.d)[0].x;
 
 export const REGIONS = [
   ...Object.values(DEPS).map((d) => ({ ...d, pays: 'FR' as Pays })),
@@ -192,6 +211,6 @@ export const ZONES = {
 
 export const VILLES_PHARES = {
   FR: ['orleans-45000', 'olivet-45160', 'saint-jean-de-braye-45800', 'fleury-les-aubrais-45400', 'saran-45770', 'checy-45430', 'meung-sur-loire-45130', 'beaugency-45190', 'pithiviers-45300', 'chateaudun-28200'],
-  BE: ['charleroi-6000', 'la-louviere-7100', 'mons-7000', 'waterloo-1410', 'nivelles-1400', 'namur-5000', 'gosselies-6041', 'fleurus-6220', 'binche-7130', 'wavre-1300'],
+  BE: VILLES_BE.map((p) => p.slug),
 };
 export const parSlug = (s: string) => TOUTES.find((c) => c.slug === s);
